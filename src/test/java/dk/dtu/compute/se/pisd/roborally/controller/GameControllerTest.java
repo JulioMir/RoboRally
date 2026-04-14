@@ -51,6 +51,7 @@ class GameControllerTest {
         Assertions.assertEquals(player1, board.getSpace(0, 4).getPlayer(), "Player " + player1.getName() + " should be on Space (0,4)!");
         Assertions.assertNull(board.getSpace(0, 0).getPlayer(), "Space (0,0) should be empty!");
         Assertions.assertEquals(player2, board.getCurrentPlayer(), "Current player should be " + player2.getName() +"!");
+        Assertions.assertTrue(board.getStatusMessage().contains("Moves = 1"), "The status message should show the move counter.");
     }
 
     @Test
@@ -240,6 +241,17 @@ class GameControllerTest {
     }
 
     @Test
+    void conveyorBeltDoActionReportsWhetherRobotMoved() {
+        Board board = gameController.board;
+        Player player = board.getCurrentPlayer();
+        ConveyorBelt conveyorBelt = new ConveyorBelt();
+        conveyorBelt.setHeading(Heading.SOUTH);
+
+        Assertions.assertTrue(conveyorBelt.doAction(gameController, player.getSpace()), "A conveyor belt should move a robot when movement is possible.");
+        Assertions.assertFalse(conveyorBelt.doAction(gameController, board.getSpace(7, 7)), "A conveyor belt should do nothing on an empty space.");
+    }
+
+    @Test
     void checkpointsMustBeCollectedInOrder() {
         Board board = gameController.board;
         Player player = board.getCurrentPlayer();
@@ -258,8 +270,63 @@ class GameControllerTest {
 
         second.doAction(gameController, board.getSpace(0, 0));
         Assertions.assertEquals(2, player.getCheckpoints(), "The next checkpoint should count after the previous one was reached.");
+
+        Assertions.assertFalse(first.doAction(gameController, board.getSpace(7, 7)), "A checkpoint should do nothing on an empty space.");
     }
 
-    // TODO and there should be more tests added for the different assignments eventually
+    @Test
+    void finalCheckpointFinishesGameOnlyAfterPreviousCheckpoints() {
+        Board board = gameController.board;
+        Player player = board.getCurrentPlayer();
+
+        CheckPoint finalCheckpoint = new CheckPoint();
+        finalCheckpoint.setNumber(2);
+        finalCheckpoint.setLast(true);
+
+        finalCheckpoint.doAction(gameController, player.getSpace());
+
+        Assertions.assertEquals(Phase.INITIALISATION, board.getPhase(), "The game should not finish before previous checkpoints are collected.");
+        Assertions.assertNull(board.getWinner(), "There should be no winner before the final checkpoint is collected in order.");
+
+        CheckPoint firstCheckpoint = new CheckPoint();
+        firstCheckpoint.setNumber(1);
+        firstCheckpoint.doAction(gameController, player.getSpace());
+        finalCheckpoint.doAction(gameController, player.getSpace());
+
+        Assertions.assertEquals(Phase.FINISHED, board.getPhase(), "The game should finish when the last checkpoint is collected in order.");
+        Assertions.assertEquals(player, board.getWinner(), "The player collecting the final checkpoint should be the winner.");
+        Assertions.assertEquals(player.getName() + " has won this game!", board.getStatusMessage(), "The status should announce the winner.");
+    }
+
+    @Test
+    void leftOrRightCommandPausesActivationUntilPlayerChoosesOption() {
+        Board board = gameController.board;
+        Player player = board.getPlayer(0);
+
+        gameController.startProgrammingPhase();
+        for (int i = 0; i < board.getPlayersNumber(); i++) {
+            Player nextPlayer = board.getPlayer(i);
+            for (int register = 0; register < Player.NO_REGISTERS; register++) {
+                nextPlayer.getProgramField(register).setCard(null);
+            }
+        }
+        player.getProgramField(0).setCard(new CommandCard(Command.LEFT_OR_RIGHT));
+        gameController.finishProgrammingPhase();
+
+        gameController.executeStep();
+
+        Assertions.assertEquals(Phase.PLAYER_INTERACTION, board.getPhase(), "Interactive cards should pause activation.");
+        Assertions.assertEquals(player, board.getCurrentPlayer(), "The current player must choose the interactive option.");
+        Assertions.assertEquals(0, board.getStep(), "The current register should not advance before the choice.");
+        Assertions.assertTrue(gameController.getInteractiveCommandOptions(player).contains(Command.LEFT), "Turning left should be offered.");
+        Assertions.assertTrue(gameController.getInteractiveCommandOptions(player).contains(Command.RIGHT), "Turning right should be offered.");
+
+        gameController.executeInteractiveCommand(Command.LEFT);
+
+        Assertions.assertEquals(Heading.WEST, player.getHeading(), "The selected option should be executed.");
+        Assertions.assertEquals(Phase.ACTIVATION, board.getPhase(), "Activation should resume after the choice.");
+        Assertions.assertEquals(board.getPlayer(1), board.getCurrentPlayer(), "Activation should continue with the next player.");
+        Assertions.assertEquals(0, board.getStep(), "Only the current player's register should be completed.");
+    }
 
 }

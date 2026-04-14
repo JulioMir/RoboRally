@@ -32,24 +32,33 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.StrokeLineJoin;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * ...
+ * JavaFX view for a single board space, including walls, field actions, and
+ * the robot currently occupying the space.
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  *
  */
 public class SpaceView extends StackPane implements ViewObserver {
 
-    final public static int SPACE_HEIGHT = 40; // 60; // 75;
-    final public static int SPACE_WIDTH = 40;  // 60; // 75;
+    final public static int SPACE_HEIGHT = 64;
+    final public static int SPACE_WIDTH = 64;
 
     public final Space space;
 
 
+    /**
+     * Creates a view for a single board space and registers it for space
+     * changes.
+     *
+     * @param space the model space rendered by this view
+     */
     public SpaceView(@NotNull Space space) {
         this.space = space;
 
@@ -75,12 +84,17 @@ public class SpaceView extends StackPane implements ViewObserver {
         update(space);
     }
 
+    /**
+     * Draws the robot occupying this space, if any.
+     */
     private void updatePlayer() {
         Player player = space.getPlayer();
         if (player != null) {
-            Polygon arrow = new Polygon(0.0, 0.0,
-                    10.0, 20.0,
-                    20.0, 0.0 );
+            Polygon arrow = new Polygon(
+                    0.0, 0.0,
+                    11.0, 22.0,
+                    22.0, 0.0
+            );
             try {
                 arrow.setFill(Color.valueOf(player.getColor()));
             } catch (Exception e) {
@@ -92,6 +106,11 @@ public class SpaceView extends StackPane implements ViewObserver {
         }
     }
 
+    /**
+     * Redraws the whole space whenever the model space changes.
+     *
+     * @param subject the changed subject
+     */
     @Override
     public void updateView(Subject subject) {
         if (subject == this.space) {
@@ -104,25 +123,28 @@ public class SpaceView extends StackPane implements ViewObserver {
         }
     }
 
+    /**
+     * Draws the red wall segments configured on this space.
+     */
     private void updateWalls() {
-        final double thickness = 3.0;
+        final double thickness = 5.0;
         for (Heading wall : space.getWalls()) {
             Rectangle wallShape;
             switch (wall) {
                 case NORTH:
-                    wallShape = new Rectangle(SPACE_WIDTH, thickness, Color.DARKRED);
+                    wallShape = new Rectangle(SPACE_WIDTH, thickness, Color.RED);
                     StackPane.setAlignment(wallShape, Pos.TOP_CENTER);
                     break;
                 case SOUTH:
-                    wallShape = new Rectangle(SPACE_WIDTH, thickness, Color.DARKRED);
+                    wallShape = new Rectangle(SPACE_WIDTH, thickness, Color.RED);
                     StackPane.setAlignment(wallShape, Pos.BOTTOM_CENTER);
                     break;
                 case EAST:
-                    wallShape = new Rectangle(thickness, SPACE_HEIGHT, Color.DARKRED);
+                    wallShape = new Rectangle(thickness, SPACE_HEIGHT, Color.RED);
                     StackPane.setAlignment(wallShape, Pos.CENTER_RIGHT);
                     break;
                 case WEST:
-                    wallShape = new Rectangle(thickness, SPACE_HEIGHT, Color.DARKRED);
+                    wallShape = new Rectangle(thickness, SPACE_HEIGHT, Color.RED);
                     StackPane.setAlignment(wallShape, Pos.CENTER_LEFT);
                     break;
                 default:
@@ -132,24 +154,33 @@ public class SpaceView extends StackPane implements ViewObserver {
         }
     }
 
+    /**
+     * Draws visual markers for conveyor belts and checkpoints on this space.
+     */
     private void updateActions() {
         for (FieldAction action : space.getActions()) {
             if (action instanceof ConveyorBelt) {
                 ConveyorBelt conveyorBelt = (ConveyorBelt) action;
                 Polygon arrow = new Polygon(
-                        15.0, 16.0,
-                        20.0, 26.0,
-                        25.0, 16.0
+                        32.0, 54.0,
+                        10.0, 10.0,
+                        54.0, 10.0
                 );
-                arrow.setFill(Color.DARKGOLDENROD);
-                arrow.setOpacity(0.85);
+                arrow.setFill(Color.LIGHTGRAY);
+                arrow.setStroke(Color.GRAY);
+                arrow.setStrokeWidth(3.0);
+                arrow.setStrokeLineJoin(StrokeLineJoin.ROUND);
                 arrow.setRotate((90 * conveyorBelt.getHeading().ordinal()) % 360);
                 this.getChildren().add(arrow);
             } else if (action instanceof CheckPoint) {
                 CheckPoint checkPoint = (CheckPoint) action;
+                Circle circle = new Circle(21.0, Color.YELLOW);
+                StackPane.setAlignment(circle, Pos.CENTER);
+                this.getChildren().add(circle);
+
                 Label label = new Label(Integer.toString(checkPoint.getNumber()));
-                label.setTextFill(checkPoint.isLast() ? Color.DARKGREEN : Color.DARKBLUE);
-                label.setStyle("-fx-font-weight: bold; -fx-font-size: 12;");
+                label.setTextFill(Color.BLACK);
+                label.setStyle("-fx-font-weight: bold; -fx-font-size: 18;");
                 StackPane.setAlignment(label, Pos.CENTER);
                 this.getChildren().add(label);
             }

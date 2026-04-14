@@ -46,7 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ...
+ * Loads and saves board templates from JSON resources.
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  */
@@ -56,6 +56,12 @@ public class LoadBoard {
     private static final String DEFAULTBOARD = "defaultboard";
     private static final String JSON_EXT = "json";
 
+    /**
+     * Loads a board with the given name from the board resources folder.
+     *
+     * @param boardname the board resource name without extension; null loads the default board
+     * @return the loaded board, or null if loading fails
+     */
     public static Board loadBoard(String boardname) {
         if (boardname == null) {
             boardname = DEFAULTBOARD;
@@ -96,6 +102,13 @@ public class LoadBoard {
 		return null;
     }
 
+    /**
+     * Converts a JSON board template to a runtime board model.
+     *
+     * @param template the loaded board template
+     * @param boardname the board resource name
+     * @return the converted board
+     */
     private static Board convert(BoardTemplate template, String boardname) {
         Board result = new Board(template.width, template.height, boardname);
         for (SpaceTemplate spaceTemplate: template.spaces) {
@@ -108,6 +121,12 @@ public class LoadBoard {
         return result;
     }
 
+    /**
+     * Converts JSON field-action templates to runtime field actions.
+     *
+     * @param actionTemplates the action templates from a space template
+     * @return the converted field actions
+     */
     private static List<FieldAction> convert(List<ActionTemplate> actionTemplates) {
         List<FieldAction> result = new ArrayList<>();
 
@@ -121,6 +140,12 @@ public class LoadBoard {
         return result;
     }
 
+    /**
+     * Converts one JSON field-action template to a runtime field action.
+     *
+     * @param actionTemplate the action template to convert
+     * @return the converted field action, or null for unsupported templates
+     */
     private static FieldAction convert(ActionTemplate actionTemplate) {
         if (actionTemplate instanceof ConveyorBeltTemplate) {
             ConveyorBeltTemplate template = (ConveyorBeltTemplate) actionTemplate;
@@ -133,39 +158,26 @@ public class LoadBoard {
             checkPoint.setNumber(template.number);
             checkPoint.setLast(template.last);
             return checkPoint;
-        } // else if ...
-        // XXX if new field actions are added, the corresponding templates
-        //     need to be added to the model subpackage of fileaccess and
-        //     the else statement must be extended for converting the
-        //     action template to the corresponding field action.
+        }
 
         return null;
     }
 
-    // The following method is not needed for RoboRally; but it would
-    // allow to programmatically generate a board and save it to a
-    // JSON file, if need should be. This might make it easier to
-    // create a first version fof some JSON file of a board.
-
+    /**
+     * Saves a board as a JSON board template resource.
+     *
+     * @param board the board to save
+     * @param name the output board resource name without extension
+     */
     public static void saveBoard(Board board, String name) {
         BoardTemplate template = convertToTemplate(board);
         template.width = board.width;
         template.height = board.height;
 
         ClassLoader classLoader = AppController.class.getClassLoader();
-        // FIXME: this is not very defensive and will result in a NullPointerException
-        //         when the folder BOARDSFOLDER does not exist! But, the file does not
-        //         need to exist at this point!
         String filename =
                 classLoader.getResource(BOARDSFOLDER).getPath() + "/" + name + "." + JSON_EXT;
 
-        // In simple cases, we can create a Gson object with new:
-        //
-        //   Gson gson = new Gson();
-        //
-        // But, if you need to configure it, it is better to create it from
-        // a builder (here, we want to configure the JSON serialisation with
-        // a pretty printer):
         GsonBuilder simpleBuilder = new GsonBuilder().
                 registerTypeAdapter(ActionTemplate.class, new Adapter<ActionTemplate>()).
                 setPrettyPrinting();
@@ -193,6 +205,12 @@ public class LoadBoard {
         }
     }
 
+    /**
+     * Converts a runtime board to a serializable board template.
+     *
+     * @param board the board to convert
+     * @return the serializable board template
+     */
     private static BoardTemplate convertToTemplate(Board board) {
         BoardTemplate result = new BoardTemplate();
         result.width = board.width;
@@ -213,6 +231,12 @@ public class LoadBoard {
         return result;
     }
 
+    /**
+     * Converts runtime field actions to serializable templates.
+     *
+     * @param actions the field actions to convert
+     * @return the converted action templates
+     */
     private static List<ActionTemplate> convertToTemplate(List<FieldAction> actions) {
         List<ActionTemplate> result = new ArrayList<>();
 
@@ -226,6 +250,12 @@ public class LoadBoard {
         return result;
     }
 
+    /**
+     * Converts one runtime field action to a serializable template.
+     *
+     * @param action the field action to convert
+     * @return the converted action template, or null for unsupported actions
+     */
     private static ActionTemplate convertToTemplate(FieldAction action) {
         if (action instanceof ConveyorBelt) {
             ConveyorBelt conveyorBelt = (ConveyorBelt) action;
@@ -238,11 +268,7 @@ public class LoadBoard {
             checkPointTemplate.number = checkPoint.getNumber();
             checkPointTemplate.last = checkPoint.isLast();
             return checkPointTemplate;
-        } // else if ...
-        // XXX if new field actions are added, the corresponding templates
-        //     need to be added to the model subpackage of fileaccess and
-        //     the else statement must be extended for converting the
-        //    field action to the corresponding action template.
+        }
 
         return null;
     }

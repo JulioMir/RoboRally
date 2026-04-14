@@ -31,24 +31,34 @@ import org.jetbrains.annotations.NotNull;
  * @author Ekkart Kindler, ekki@dtu.dk
  *
  */
-// XXX A6b this class might give you some inspiration for
-//         implementing the class CheckPoint
-// XXX A6d remember to also implement the doAction method for the
-//         class CheckPoint you added in Assignment 6b
 public class  ConveyorBelt extends FieldAction {
 
     private Heading heading;
 
+    /**
+     * Returns the direction in which this conveyor belt moves robots.
+     *
+     * @return the conveyor belt heading
+     */
     public Heading getHeading() {
         return heading;
     }
 
+    /**
+     * Sets the direction in which this conveyor belt moves robots.
+     *
+     * @param heading the conveyor belt heading
+     */
     public void setHeading(Heading heading) {
         this.heading = heading;
     }
 
     /**
-     * Implementation of the action of a conveyor belt. Needs to be implemented for A3.
+     * Moves the robot on this space one field in the conveyor belt's heading.
+     *
+     * @param gameController the game controller used to perform movement
+     * @param space the space containing this conveyor belt
+     * @return true if a robot was moved; false if no robot is present or movement is blocked
      */
     @Override
     public boolean doAction(@NotNull GameController gameController, @NotNull Space space) {

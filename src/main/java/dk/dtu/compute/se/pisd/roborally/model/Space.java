@@ -28,7 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ...
+ * Represents one square on a RoboRally board, including any occupying player,
+ * walls, and field actions.
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  *
@@ -43,12 +44,17 @@ public class Space extends Subject {
     private Player player;
 
 
-    // XXX A3
     private List<Heading> walls = new ArrayList<>();
 
-    // XXX A3
     private List<FieldAction> actions = new ArrayList<>();
 
+    /**
+     * Creates a space at the given board coordinates.
+     *
+     * @param board the board containing this space
+     * @param x the x coordinate
+     * @param y the y coordinate
+     */
     public Space(Board board, int x, int y) {
         this.board = board;
         this.x = x;
@@ -56,10 +62,21 @@ public class Space extends Subject {
         player = null;
     }
 
+    /**
+     * Returns the player currently occupying this space.
+     *
+     * @return the occupying player, or null if the space is empty
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Sets the player occupying this space and keeps the player's space
+     * reference consistent.
+     *
+     * @param player the occupying player, or null to clear the space
+     */
     public void setPlayer(Player player) {
         Player oldPlayer = this.player;
         if (player != oldPlayer &&
@@ -84,7 +101,6 @@ public class Space extends Subject {
      *
      * @return the list of walls on this space
      */
-    // XXX A3
     public List<Heading> getWalls() {
         return walls;
     }
@@ -97,15 +113,14 @@ public class Space extends Subject {
      *
      * @return the list of field actions on this space
      */
-    // XXX A3
     public List<FieldAction> getActions() {
         return actions;
     }
 
+    /**
+     * Notifies observers that the occupying player's visible state changed.
+     */
     void playerChanged() {
-        // This is a minor hack; since some views that are registered with the space
-        // also need to update when some player attributes change, the player can
-        // notify the space of these changes by calling this method.
         notifyChange();
     }
 

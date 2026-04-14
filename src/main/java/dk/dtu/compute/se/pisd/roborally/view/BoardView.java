@@ -25,8 +25,10 @@ import dk.dtu.compute.se.pisd.designpatterns.observer.Subject;
 import dk.dtu.compute.se.pisd.roborally.controller.GameController;
 import dk.dtu.compute.se.pisd.roborally.model.Board;
 import dk.dtu.compute.se.pisd.roborally.model.Phase;
+import dk.dtu.compute.se.pisd.roborally.model.Player;
 import dk.dtu.compute.se.pisd.roborally.model.Space;
 import javafx.event.EventHandler;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
@@ -34,7 +36,7 @@ import javafx.scene.layout.VBox;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * ...
+ * JavaFX view for the complete game board, player tabs, and status line.
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  *
@@ -50,8 +52,16 @@ public class BoardView extends VBox implements ViewObserver {
 
     private Label statusLabel;
 
+    private Player winnerPopupShownFor;
+
     private SpaceEventHandler spaceEventHandler;
 
+    /**
+     * Creates a board view for the controller's board and registers it for
+     * board updates.
+     *
+     * @param gameController the controller used by the board and space views
+     */
     public BoardView(@NotNull GameController gameController) {
         board = gameController.board;
 
@@ -81,24 +91,51 @@ public class BoardView extends VBox implements ViewObserver {
         update(board);
     }
 
+    /**
+     * Updates the board status text and shows a winner popup once when the game
+     * reaches {@link Phase#FINISHED}.
+     *
+     * @param subject the changed subject
+     */
     @Override
     public void updateView(Subject subject) {
         if (subject == board) {
             Phase phase = board.getPhase();
             statusLabel.setText(board.getStatusMessage());
+            if (phase == Phase.FINISHED && board.getWinner() != null && winnerPopupShownFor != board.getWinner()) {
+                winnerPopupShownFor = board.getWinner();
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Game Finished");
+                alert.setHeaderText("Game Finished");
+                alert.setContentText(board.getWinner().getName() + " has won this game!");
+                alert.showAndWait();
+            }
         }
     }
 
-    // XXX this handler and its uses should eventually be deleted! This is just to help test the
-    //     behaviour of the game by being able to explicitly move the players on the board!
+    /**
+     * Handles manual clicks on board spaces for moving the current player during
+     * testing.
+     */
     private class SpaceEventHandler implements EventHandler<MouseEvent> {
 
         final public GameController gameController;
 
+        /**
+         * Creates a handler that delegates movement to the controller.
+         *
+         * @param gameController the controller handling manual movement
+         */
         public SpaceEventHandler(@NotNull GameController gameController) {
             this.gameController = gameController;
         }
 
+        /**
+         * Moves the current player to the clicked space if the controller
+         * accepts the move.
+         *
+         * @param event the mouse click event
+         */
         @Override
         public void handle(MouseEvent event) {
             Object source = event.getSource();

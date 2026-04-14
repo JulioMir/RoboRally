@@ -36,6 +36,7 @@ import javafx.scene.image.Image;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.text.TextAlignment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -96,6 +97,9 @@ public class CardFieldView extends GridPane implements ViewObserver {
 
         label = new Label("This is a slightly longer text");
         label.setWrapText(true);
+        label.setAlignment(Pos.CENTER);
+        label.setTextAlignment(TextAlignment.CENTER);
+        label.setMaxWidth(CARDFIELD_WIDTH - 10);
         label.setMouseTransparent(true);
         this.add(label, 0, 0);
 

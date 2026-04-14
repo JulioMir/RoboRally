@@ -12,7 +12,6 @@ import java.util.List;
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  */
-// XXX A3: might be used for creating a first slightly more interesting board.
 public class BoardFactory {
 
     private static final String DEFAULT_BOARD_NAME = "defaultboard";
@@ -46,11 +45,11 @@ public class BoardFactory {
     }
 
     /**
-     * Creates a new board of given name of a board, which indicates
-     * which type of board should be created. For now the name is ignored.
+     * Creates the requested board by loading its JSON resource. Unknown or
+     * missing names fall back to the default board.
      *
-     * @param name the given name board
-     * @return the new board corresponding to that name
+     * @param name the board resource name
+     * @return the board corresponding to the requested or default name
      */
     public Board createBoard(String name) {
         String boardName = name;

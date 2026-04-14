@@ -27,7 +27,8 @@ import org.jetbrains.annotations.NotNull;
 import static dk.dtu.compute.se.pisd.roborally.model.Heading.SOUTH;
 
 /**
- * ...
+ * Represents a RoboRally player and robot, including command cards, program
+ * registers, position, heading, and checkpoint progress.
  *
  * @author Ekkart Kindler, ekki@dtu.dk
  *
@@ -49,6 +50,13 @@ public class Player extends Subject {
     private CommandCardField[] program;
     private CommandCardField[] cards;
 
+    /**
+     * Creates a player with empty program registers and card fields.
+     *
+     * @param board the board this player belongs to
+     * @param color the display color for this player
+     * @param name the player name
+     */
     public Player(@NotNull Board board, String color, @NotNull String name) {
         this.board = board;
         this.name = name;
@@ -67,10 +75,20 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns the player's display name.
+     *
+     * @return the player name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets the player's display name.
+     *
+     * @param name the new player name
+     */
     public void setName(String name) {
         if (name != null && !name.equals(this.name)) {
             this.name = name;
@@ -81,10 +99,20 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns the player's display color.
+     *
+     * @return the display color
+     */
     public String getColor() {
         return color;
     }
 
+    /**
+     * Sets the player's display color.
+     *
+     * @param color the new display color
+     */
     public void setColor(String color) {
         this.color = color;
         notifyChange();
@@ -93,10 +121,21 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns the space occupied by the player's robot.
+     *
+     * @return the occupied space, or null if the robot is not on the board
+     */
     public Space getSpace() {
         return space;
     }
 
+    /**
+     * Places the player's robot on a space and keeps the space occupant
+     * reference consistent.
+     *
+     * @param space the target space, or null to remove the robot from the board
+     */
     public void setSpace(Space space) {
         Space oldSpace = this.space;
         if (space != oldSpace &&
@@ -112,10 +151,20 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns the robot heading.
+     *
+     * @return the current heading
+     */
     public Heading getHeading() {
         return heading;
     }
 
+    /**
+     * Sets the robot heading.
+     *
+     * @param heading the new heading
+     */
     public void setHeading(@NotNull Heading heading) {
         if (heading != this.heading) {
             this.heading = heading;
@@ -126,10 +175,20 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns the highest checkpoint number collected in order.
+     *
+     * @return the checkpoint progress
+     */
     public int getCheckpoints() {
         return checkpoints;
     }
 
+    /**
+     * Sets the highest checkpoint number collected in order.
+     *
+     * @param checkpoints the checkpoint progress
+     */
     public void setCheckpoints(int checkpoints) {
         if (checkpoints != this.checkpoints) {
             this.checkpoints = checkpoints;
@@ -140,10 +199,22 @@ public class Player extends Subject {
         }
     }
 
+    /**
+     * Returns one program register field.
+     *
+     * @param i the register index
+     * @return the command-card field at that index
+     */
     public CommandCardField getProgramField(int i) {
         return program[i];
     }
 
+    /**
+     * Returns one card field from the player's hand.
+     *
+     * @param i the card index
+     * @return the command-card field at that index
+     */
     public CommandCardField getCardField(int i) {
         return cards[i];
     }

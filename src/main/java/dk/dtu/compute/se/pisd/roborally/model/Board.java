@@ -53,6 +53,8 @@ public class Board extends Subject {
 
     private Player current;
 
+    private Player winner;
+
     private Phase phase = INITIALISATION;
 
     private int step = 0;
@@ -61,6 +63,13 @@ public class Board extends Subject {
 
     private int moveCounter = 0;
 
+    /**
+     * Creates a board with the given dimensions and resource name.
+     *
+     * @param width the board width
+     * @param height the board height
+     * @param boardName the board resource name
+     */
     public Board(int width, int height, @NotNull String boardName) {
         this.boardName = boardName;
         this.width = width;
@@ -75,14 +84,30 @@ public class Board extends Subject {
         this.stepMode = false;
     }
 
+    /**
+     * Creates a default-named board with the given dimensions.
+     *
+     * @param width the board width
+     * @param height the board height
+     */
     public Board(int width, int height) {
         this(width, height, "defaultboard");
     }
 
+    /**
+     * Returns the persistent database id for this game, if one has been set.
+     *
+     * @return the database id, or null for unsaved games
+     */
     public Integer getGameId() {
         return gameId;
     }
 
+    /**
+     * Sets the persistent database id once.
+     *
+     * @param gameId the database id
+     */
     public void setGameId(int gameId) {
         if (this.gameId == null) {
             this.gameId = gameId;
@@ -93,6 +118,13 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the space at the given coordinates.
+     *
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @return the space, or null when the coordinates are outside the board
+     */
     public Space getSpace(int x, int y) {
         if (x >= 0 && x < width &&
                 y >= 0 && y < height) {
@@ -102,10 +134,21 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the number of players on this board.
+     *
+     * @return the player count
+     */
     public int getPlayersNumber() {
         return players.size();
     }
 
+    /**
+     * Adds a player to this board if the player belongs to this board and is
+     * not already registered.
+     *
+     * @param player the player to add
+     */
     public void addPlayer(@NotNull Player player) {
         if (player.board == this && !players.contains(player)) {
             players.add(player);
@@ -113,6 +156,12 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the player at the given turn-order index.
+     *
+     * @param i the player index
+     * @return the player, or null if the index is invalid
+     */
     public Player getPlayer(int i) {
         if (i >= 0 && i < players.size()) {
             return players.get(i);
@@ -121,10 +170,20 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the player whose turn or activation step is current.
+     *
+     * @return the current player, or null if none is selected
+     */
     public Player getCurrentPlayer() {
         return current;
     }
 
+    /**
+     * Sets the current player and notifies observers.
+     *
+     * @param player the player to make current
+     */
     public void setCurrentPlayer(Player player) {
         if (player != this.current && players.contains(player)) {
             this.current = player;
@@ -132,10 +191,20 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the current game phase.
+     *
+     * @return the current phase
+     */
     public Phase getPhase() {
         return phase;
     }
 
+    /**
+     * Changes the current game phase and notifies observers.
+     *
+     * @param phase the new phase
+     */
     public void setPhase(Phase phase) {
         if (phase != this.phase) {
             this.phase = phase;
@@ -143,10 +212,41 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the player who has won the game.
+     *
+     * @return the winner, or null if the game has not been won
+     */
+    public Player getWinner() {
+        return winner;
+    }
+
+    /**
+     * Sets the player who has won the game and notifies observers.
+     *
+     * @param winner the winning player, or null to clear the winner
+     */
+    public void setWinner(Player winner) {
+        if (winner != this.winner && (winner == null || players.contains(winner))) {
+            this.winner = winner;
+            notifyChange();
+        }
+    }
+
+    /**
+     * Returns the active program register index.
+     *
+     * @return the active register index
+     */
     public int getStep() {
         return step;
     }
 
+    /**
+     * Sets the active program register index and notifies observers.
+     *
+     * @param step the active register index
+     */
     public void setStep(int step) {
         if (step != this.step) {
             this.step = step;
@@ -154,10 +254,20 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns whether activation should pause after one execution step.
+     *
+     * @return true when step mode is enabled
+     */
     public boolean isStepMode() {
         return stepMode;
     }
 
+    /**
+     * Sets whether activation should pause after one execution step.
+     *
+     * @param stepMode true to execute one step at a time
+     */
     public void setStepMode(boolean stepMode) {
         if (stepMode != this.stepMode) {
             this.stepMode = stepMode;
@@ -165,10 +275,21 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the number of successful manual test moves made with
+     * {@code moveCurrentPlayerToSpace}.
+     *
+     * @return the manual move counter
+     */
     public int getMoveCounter() {
         return moveCounter;
     }
 
+    /**
+     * Sets the manual move counter shown in the board status.
+     *
+     * @param moveCounter the new move counter value
+     */
     public void setMoveCounter(int moveCounter) {
         if (moveCounter != this.moveCounter) {
             this.moveCounter = moveCounter;
@@ -176,6 +297,12 @@ public class Board extends Subject {
         }
     }
 
+    /**
+     * Returns the turn-order index of the given player.
+     *
+     * @param player the player to look up
+     * @return the player index, or -1 if the player is not on this board
+     */
     public int getPlayerNumber(@NotNull Player player) {
         if (player.board == this) {
             return players.indexOf(player);
@@ -188,7 +315,7 @@ public class Board extends Subject {
      * Returns the neighbour of the given space of the board in the given heading.
      * The neighbour is returned only, if it can be reached from the given space
      * (no walls or obstacles in either of the involved spaces); otherwise,
-     * null will be returned (this needs to be implemented for Assignment 6c).
+     * null will be returned.
      *
      * @param space the space for which the neighbour should be computed
      * @param heading the heading of the neighbour
@@ -260,11 +387,15 @@ public class Board extends Subject {
         // the students, this method gives a string representation of the current
         // status of the game
 
-        // TODO A6e: add something to the status message, when a player has won the game
+        Player winner = getWinner();
+        if (phase == Phase.FINISHED && winner != null) {
+            return winner.getName() + " has won this game!";
+        }
+
         Player currentPlayer = getCurrentPlayer();
         String playerName = currentPlayer != null ? currentPlayer.getName() : "<none>";
-        String register = phase == Phase.ACTIVATION ? Integer.toString(step + 1) : "-";
-        return "Phase = " + phase + ", Player = " + playerName + ", Register = " + register;
+        String register = phase == Phase.ACTIVATION || phase == Phase.PLAYER_INTERACTION ? Integer.toString(step + 1) : "-";
+        return "Phase = " + phase + ", Player = " + playerName + ", Register = " + register + ", Moves = " + moveCounter;
     }
 
 }
